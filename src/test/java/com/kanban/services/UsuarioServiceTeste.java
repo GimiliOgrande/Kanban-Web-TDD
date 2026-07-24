@@ -71,4 +71,43 @@ public class UsuarioServiceTeste {
         // Garantimos que o repositório NUNCA chamou o método salvar, pois deve ter parado na validação
         verify(repositorioUsuario, never()).salvar(any(Usuario.class));
     }
+
+    @Test
+    public void deveRealizarLogoutComSucessoQuandoUsuarioExistir() {
+        // Arrange (Preparar)
+        Long usuarioId = 1L;
+        Usuario usuario = new Usuario();
+        usuario.setLogado(true);
+
+        // Ensina o mock: quando buscar pelo ID 1, retorne o usuário
+        when(repositorioUsuario.buscarPorId(usuarioId)).thenReturn(Optional.of(usuario));
+
+        // Act (Agir)
+        usuarioService.logoutUsuario(usuarioId);
+
+        // Assert (Verificar)
+        // Verifica se o status do usuário mudou para false
+        assertFalse(usuario.isLogado());
+
+        // Verifica se o método de salvar foi chamado exatamente 1 vez com este usuário
+        verify(repositorioUsuario, times(1)).salvar(usuario);
+    }
+
+    @Test
+    public void deveLancarExcecaoAoTentarLogoutDeUsuarioInexistente() {
+        // Arrange (Preparar)
+        Long usuarioId = 99L;
+
+        // Ensina o mock: quando buscar pelo ID 99, retorne vazio
+        when(repositorioUsuario.buscarPorId(usuarioId)).thenReturn(Optional.empty());
+
+        // Act & Assert (Agir e Verificar)
+        assertThrows(IllegalArgumentException.class, () -> {
+            usuarioService.logoutUsuario(usuarioId);
+        });
+
+        // Garante que se deu erro, o repositório NUNCA deve tentar salvar nada
+        verify(repositorioUsuario, never()).salvar(any(Usuario.class));
+    }
 }
+
