@@ -3,6 +3,8 @@ package com.kanban.services;
 import com.kanban.model.Usuario;
 import com.kanban.repositorio.RepositorioUsuario;
 
+import java.util.Optional;
+
 public class UsuarioService {
     private final RepositorioUsuario repositorioUsuario;
     private final NotificacaoService notificacaoService;
@@ -13,8 +15,15 @@ public class UsuarioService {
     }
 
     public Usuario cadastrarUsuario(Usuario usuario) {
-        // Implementar via TDD
-        return null;
+        // Verifica se já existe um usuário com o mesmo e-mail
+        Optional<Usuario> usuarioExistente = repositorioUsuario.buscarPorEmail(usuario.getEmail());
+
+        if (usuarioExistente.isPresent()) {
+            throw new IllegalArgumentException("E-mail já está em uso.");
+        }
+
+        // Se o e-mail estiver livre, salva no repositório
+        return repositorioUsuario.salvar(usuario);
     }
 
     public boolean logarUsuario(String email, String senha) {
