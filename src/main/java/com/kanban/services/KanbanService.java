@@ -22,8 +22,21 @@ public class KanbanService {
     }
 
     public Tarefa criarTarefa(String titulo, String descricao, Long quadroId) {
-        // Implementar via TDD
-        return null;
+
+        if (titulo == null || titulo.isBlank()) {
+            throw new IllegalArgumentException("Título é obrigatório.");
+        }
+
+        Tarefa tarefa = new Tarefa(
+                null,
+                titulo,
+                descricao,
+                StatusTarefa.A_FAZER,
+                quadroId,
+                null
+        );
+
+        return repositorioTarefa.salvar(tarefa);
     }
 
     public Tarefa moverTarefa(Long tarefaId, StatusTarefa novoStatus) {

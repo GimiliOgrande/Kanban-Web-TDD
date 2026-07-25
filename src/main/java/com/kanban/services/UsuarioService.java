@@ -27,8 +27,14 @@ public class UsuarioService {
     }
 
     public boolean logarUsuario(String email, String senha) {
-        // Implementar via TDD
-        return false;
+
+        Optional<Usuario> usuario = repositorioUsuario.buscarPorEmail(email);
+
+        if (usuario.isEmpty()) {
+            return false;
+        }
+
+        return usuario.get().getSenha().equals(senha);
     }
 
     public void logoutUsuario(Long usuarioId) {

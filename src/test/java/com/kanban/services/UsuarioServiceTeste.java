@@ -71,4 +71,53 @@ public class UsuarioServiceTeste {
         // Garantimos que o repositório NUNCA chamou o método salvar, pois deve ter parado na validação
         verify(repositorioUsuario, never()).salvar(any(Usuario.class));
     }
+
+    @Test
+    void deveLogarUsuarioComSucessoQuandoCredenciaisForemValidas() {
+
+        String email = "joao@email.com";
+        String senha = "senha123";
+
+        Usuario usuario = new Usuario(
+                1L,
+                "João",
+                email,
+                senha
+        );
+
+        when(repositorioUsuario.buscarPorEmail(email))
+                .thenReturn(Optional.of(usuario));
+
+        boolean resultado = usuarioService.logarUsuario(email, senha);
+
+        assertTrue(resultado);
+
+        verify(repositorioUsuario, times(1))
+                .buscarPorEmail(email);
+    }
+
+    @Test
+    void deveFalharLoginQuandoSenhaEstiverIncorreta() {
+
+        String email = "joao@email.com";
+        String senhaCorreta = "senha123";
+        String senhaInformada = "senhaErrada";
+
+        Usuario usuario = new Usuario(
+                1L,
+                "João",
+                email,
+                senhaCorreta
+        );
+
+        when(repositorioUsuario.buscarPorEmail(email))
+                .thenReturn(Optional.of(usuario));
+
+        boolean resultado = usuarioService.logarUsuario(email, senhaInformada);
+
+        assertFalse(resultado);
+
+        verify(repositorioUsuario, times(1))
+                .buscarPorEmail(email);
+    }
 }

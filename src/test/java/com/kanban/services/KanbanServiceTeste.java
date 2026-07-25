@@ -98,4 +98,48 @@ public class KanbanServiceTeste {
         // Verifica que o método save() NUNCA foi chamado devido à falha de validação
         verify(repositorioTarefa, never()).salvar(any(Tarefa.class));
     }
+
+    @Test
+    public void criarTarefa_ComDadosValidos_DeveSalvarComSucesso() {
+
+        String titulo = "Implementar Login";
+        String descricao = "Criar tela de login";
+        Long quadroId = 1L;
+
+        when(repositorioTarefa.salvar(any(Tarefa.class)))
+                .thenAnswer(invocation -> invocation.getArgument(0));
+
+        Tarefa tarefa =
+                kanbanService.criarTarefa(titulo, descricao, quadroId);
+
+        assertNotNull(tarefa);
+        assertEquals(titulo, tarefa.getTitulo());
+        assertEquals(descricao, tarefa.getDescricao());
+        assertEquals(StatusTarefa.A_FAZER, tarefa.getStatus());
+
+        verify(repositorioTarefa, times(1))
+                .salvar(any(Tarefa.class));
+    }
+
+    @Test
+    public void criarTarefa_SemTitulo_DeveLancarExcecao() {
+
+        String titulo = "";
+        String descricao = "Descrição";
+        Long quadroId = 1L;
+
+        IllegalArgumentException exception =
+                assertThrows(IllegalArgumentException.class, () -> {
+                    kanbanService.criarTarefa(
+                            titulo,
+                            descricao,
+                            quadroId
+                    );
+                });
+
+        assertEquals("Título é obrigatório.", exception.getMessage());
+
+        verify(repositorioTarefa, never())
+                .salvar(any(Tarefa.class));
+    }
 }
