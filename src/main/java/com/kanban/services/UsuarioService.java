@@ -38,8 +38,11 @@ public class UsuarioService {
     }
 
     public void logoutUsuario(Long usuarioId) {
-        // Implementar via TDD
-    }
+        Usuario usuario = repositorioUsuario.buscarPorId(usuarioId)
+                .orElseThrow(() -> new IllegalArgumentException("Usuário não encontrado"));
+
+        usuario.setLogado(false);
+        repositorioUsuario.salvar(usuario);    }
 
     public RepositorioUsuario getRepositorioUsuario() {
         return repositorioUsuario;
