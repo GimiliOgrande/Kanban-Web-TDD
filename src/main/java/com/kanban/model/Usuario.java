@@ -5,8 +5,7 @@ public class Usuario {
     private String nome;
     private String email;
     private String senha;
-    public boolean isLogado;
-
+    private boolean logado;
     public Usuario() {
     }
 
@@ -49,13 +48,12 @@ public class Usuario {
         this.senha = senha;
     }
 
+
     public void setLogado(boolean b) {
-        this.isLogado = b;
-    }
-    public boolean isLogado(){
-        return this.isLogado;
+        this.logado = true;
     }
 
-
-
+    public boolean isLogado() {
+        return this.logado;
+    }
 }
