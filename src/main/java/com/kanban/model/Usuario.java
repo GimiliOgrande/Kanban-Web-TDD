@@ -50,7 +50,7 @@ public class Usuario {
 
 
     public void setLogado(boolean b) {
-        this.logado = true;
+        this.logado = b;
     }
 
     public boolean isLogado() {
